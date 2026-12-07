@@ -1,0 +1,1201 @@
+{
+  "run_at": "2026-11-06T18:44:15Z",
+  "base_url": "http://localhost:3000",
+  "suite": "perps",
+  "summary": {
+    "total": 98,
+    "pass": 22,
+    "fail": 75,
+    "pass_rate": 22.4,
+    "duration_ms": 3240
+  },
+  "tests": [
+    {
+      "name": "GET /health → 200 {ok:true}",
+      "method": "GET",
+      "path": "/health",
+      "expected_status": 200,
+      "actual_status": 200,
+      "passed": true,
+      "duration_ms": 20,
+      "response": {
+        "ok": true
+      }
+    },
+    {
+      "name": "POST /signup – user A (long buyer)",
+      "method": "POST",
+      "path": "/signup",
+      "expected_status": 201,
+      "actual_status": 404,
+      "passed": false,
+      "duration_ms": 16,
+      "response": {
+        "error": "Not found: POST /signup"
+      }
+    },
+    {
+      "name": "POST /signup – user B (short seller)",
+      "method": "POST",
+      "path": "/signup",
+      "expected_status": 201,
+      "actual_status": 404,
+      "passed": false,
+      "duration_ms": 15,
+      "response": {
+        "error": "Not found: POST /signup"
+      }
+    },
+    {
+      "name": "POST /signup – user C (leverage test)",
+      "method": "POST",
+      "path": "/signup",
+      "expected_status": 201,
+      "actual_status": 404,
+      "passed": false,
+      "duration_ms": 15,
+      "response": {
+        "error": "Not found: POST /signup"
+      }
+    },
+    {
+      "name": "POST /signup – fresh user (no position)",
+      "method": "POST",
+      "path": "/signup",
+      "expected_status": 201,
+      "actual_status": 404,
+      "passed": false,
+      "duration_ms": 15,
+      "response": {
+        "error": "Not found: POST /signup"
+      }
+    },
+    {
+      "name": "POST /signin – user A",
+      "method": "POST",
+      "path": "/signin",
+      "expected_status": 200,
+      "actual_status": 404,
+      "passed": false,
+      "duration_ms": 15,
+      "response": {
+        "error": "Not found: POST /signin"
+      }
+    },
+    {
+      "name": "POST /signin – user B",
+      "method": "POST",
+      "path": "/signin",
+      "expected_status": 200,
+      "actual_status": 404,
+      "passed": false,
+      "duration_ms": 14,
+      "response": {
+        "error": "Not found: POST /signin"
+      }
+    },
+    {
+      "name": "POST /spot/deposit – fund user A $200k USD",
+      "method": "POST",
+      "path": "/spot/deposit",
+      "expected_status": 200,
+      "actual_status": 404,
+      "passed": false,
+      "duration_ms": 14,
+      "response": {
+        "error": "Not found: POST /spot/deposit"
+      }
+    },
+    {
+      "name": "POST /spot/deposit – fund user B $200k USD",
+      "method": "POST",
+      "path": "/spot/deposit",
+      "expected_status": 200,
+      "actual_status": 404,
+      "passed": false,
+      "duration_ms": 15,
+      "response": {
+        "error": "Not found: POST /spot/deposit"
+      }
+    },
+    {
+      "name": "POST /spot/deposit – fund user C $200k USD",
+      "method": "POST",
+      "path": "/spot/deposit",
+      "expected_status": 200,
+      "actual_status": 404,
+      "passed": false,
+      "duration_ms": 14,
+      "response": {
+        "error": "Not found: POST /spot/deposit"
+      }
+    },
+    {
+      "name": "GET /perps/balance – no Authorization → 401",
+      "method": "GET",
+      "path": "/perps/balance",
+      "expected_status": 401,
+      "actual_status": 401,
+      "passed": true,
+      "duration_ms": 14,
+      "response": {
+        "error": "Unauthorized"
+      }
+    },
+    {
+      "name": "GET /perps/balance – wrong scheme → 401",
+      "method": "GET",
+      "path": "/perps/balance",
+      "expected_status": 401,
+      "actual_status": 401,
+      "passed": true,
+      "duration_ms": 16,
+      "response": {
+        "error": "invalid credentials"
+      }
+    },
+    {
+      "name": "GET /perps/balance – tampered token → 401",
+      "method": "GET",
+      "path": "/perps/balance",
+      "expected_status": 401,
+      "actual_status": 401,
+      "passed": true,
+      "duration_ms": 17,
+      "response": {
+        "error": "invalid credentials"
+      }
+    },
+    {
+      "name": "GET /perps/balance – user A valid → 200",
+      "method": "GET",
+      "path": "/perps/balance",
+      "expected_status": 200,
+      "actual_status": 401,
+      "passed": false,
+      "duration_ms": 15,
+      "response": {
+        "error": "Unauthorized"
+      }
+    },
+    {
+      "name": "GET /perps/balance – user B valid → 200",
+      "method": "GET",
+      "path": "/perps/balance",
+      "expected_status": 200,
+      "actual_status": 401,
+      "passed": false,
+      "duration_ms": 14,
+      "response": {
+        "error": "Unauthorized"
+      }
+    },
+    {
+      "name": "GET /perps/balance – fresh user (zero bal) → 200",
+      "method": "GET",
+      "path": "/perps/balance",
+      "expected_status": 200,
+      "actual_status": 401,
+      "passed": false,
+      "duration_ms": 15,
+      "response": {
+        "error": "Unauthorized"
+      }
+    },
+    {
+      "name": "Perps balance: user A USD = 200000 (spot deposit funded perps store)",
+      "method": "ASSERT",
+      "path": "(body check)",
+      "expected_status": 0,
+      "actual_status": 0,
+      "passed": false,
+      "duration_ms": 8,
+      "response": {
+        "expected": "200000",
+        "actual": "null"
+      }
+    },
+    {
+      "name": "GET /perps/depth/BTC_USD – empty book → 200",
+      "method": "GET",
+      "path": "/perps/depth/BTC_USD",
+      "expected_status": 200,
+      "actual_status": 400,
+      "passed": false,
+      "duration_ms": 18,
+      "response": {
+        "error": "undefined is not iterable (cannot read property Symbol(Symbol.iterator))"
+      }
+    },
+    {
+      "name": "Perps depth bids empty at start",
+      "method": "ASSERT",
+      "path": "(body check)",
+      "expected_status": 0,
+      "actual_status": 0,
+      "passed": true,
+      "duration_ms": 7,
+      "response": {
+        "expected": "0",
+        "actual": "0"
+      }
+    },
+    {
+      "name": "Perps depth asks empty at start",
+      "method": "ASSERT",
+      "path": "(body check)",
+      "expected_status": 0,
+      "actual_status": 0,
+      "passed": true,
+      "duration_ms": 6,
+      "response": {
+        "expected": "0",
+        "actual": "0"
+      }
+    },
+    {
+      "name": "GET /perps/depth/INVALID – not a perps market → 400",
+      "method": "GET",
+      "path": "/perps/depth/INVALID",
+      "expected_status": 400,
+      "actual_status": 400,
+      "passed": true,
+      "duration_ms": 17,
+      "response": {
+        "error": "invalid perps market"
+      }
+    },
+    {
+      "name": "GET /perps/depth/ETH_USD – not in perps → 400",
+      "method": "GET",
+      "path": "/perps/depth/ETH_USD",
+      "expected_status": 400,
+      "actual_status": 400,
+      "passed": true,
+      "duration_ms": 16,
+      "response": {
+        "error": "invalid perps market"
+      }
+    },
+    {
+      "name": "GET /perps/depth/btc_usd – lowercase → 400",
+      "method": "GET",
+      "path": "/perps/depth/btc_usd",
+      "expected_status": 400,
+      "actual_status": 400,
+      "passed": true,
+      "duration_ms": 16,
+      "response": {
+        "error": "invalid perps market"
+      }
+    },
+    {
+      "name": "POST /perps/order/ – no auth → 401",
+      "method": "POST",
+      "path": "/perps/order/",
+      "expected_status": 401,
+      "actual_status": 401,
+      "passed": true,
+      "duration_ms": 13,
+      "response": {
+        "error": "Unauthorized"
+      }
+    },
+    {
+      "name": "POST /perps/order/cancel – no auth → 401",
+      "method": "POST",
+      "path": "/perps/order/cancel",
+      "expected_status": 401,
+      "actual_status": 401,
+      "passed": true,
+      "duration_ms": 12,
+      "response": {
+        "error": "Unauthorized"
+      }
+    },
+    {
+      "name": "GET /perps/order/some-id – no auth → 401",
+      "method": "GET",
+      "path": "/perps/order/some-id",
+      "expected_status": 401,
+      "actual_status": 401,
+      "passed": true,
+      "duration_ms": 13,
+      "response": {
+        "error": "Unauthorized"
+      }
+    },
+    {
+      "name": "POST /perps/order – missing market → 400",
+      "method": "POST",
+      "path": "/perps/order/",
+      "expected_status": 400,
+      "actual_status": 401,
+      "passed": false,
+      "duration_ms": 13,
+      "response": {
+        "error": "Unauthorized"
+      }
+    },
+    {
+      "name": "POST /perps/order – empty market → 400",
+      "method": "POST",
+      "path": "/perps/order/",
+      "expected_status": 400,
+      "actual_status": 401,
+      "passed": false,
+      "duration_ms": 14,
+      "response": {
+        "error": "Unauthorized"
+      }
+    },
+    {
+      "name": "POST /perps/order – invalid side 'long' → 400",
+      "method": "POST",
+      "path": "/perps/order/",
+      "expected_status": 400,
+      "actual_status": 401,
+      "passed": false,
+      "duration_ms": 12,
+      "response": {
+        "error": "Unauthorized"
+      }
+    },
+    {
+      "name": "POST /perps/order – invalid side 'short' → 400",
+      "method": "POST",
+      "path": "/perps/order/",
+      "expected_status": 400,
+      "actual_status": 401,
+      "passed": false,
+      "duration_ms": 13,
+      "response": {
+        "error": "Unauthorized"
+      }
+    },
+    {
+      "name": "POST /perps/order – missing side → 400",
+      "method": "POST",
+      "path": "/perps/order/",
+      "expected_status": 400,
+      "actual_status": 401,
+      "passed": false,
+      "duration_ms": 13,
+      "response": {
+        "error": "Unauthorized"
+      }
+    },
+    {
+      "name": "POST /perps/order – negative price → 400",
+      "method": "POST",
+      "path": "/perps/order/",
+      "expected_status": 400,
+      "actual_status": 401,
+      "passed": false,
+      "duration_ms": 12,
+      "response": {
+        "error": "Unauthorized"
+      }
+    },
+    {
+      "name": "POST /perps/order – zero price → 400",
+      "method": "POST",
+      "path": "/perps/order/",
+      "expected_status": 400,
+      "actual_status": 401,
+      "passed": false,
+      "duration_ms": 13,
+      "response": {
+        "error": "Unauthorized"
+      }
+    },
+    {
+      "name": "POST /perps/order – string price → 400",
+      "method": "POST",
+      "path": "/perps/order/",
+      "expected_status": 400,
+      "actual_status": 401,
+      "passed": false,
+      "duration_ms": 13,
+      "response": {
+        "error": "Unauthorized"
+      }
+    },
+    {
+      "name": "POST /perps/order – negative quantity → 400",
+      "method": "POST",
+      "path": "/perps/order/",
+      "expected_status": 400,
+      "actual_status": 401,
+      "passed": false,
+      "duration_ms": 12,
+      "response": {
+        "error": "Unauthorized"
+      }
+    },
+    {
+      "name": "POST /perps/order – zero quantity → 400",
+      "method": "POST",
+      "path": "/perps/order/",
+      "expected_status": 400,
+      "actual_status": 401,
+      "passed": false,
+      "duration_ms": 13,
+      "response": {
+        "error": "Unauthorized"
+      }
+    },
+    {
+      "name": "POST /perps/order – missing quantity → 400",
+      "method": "POST",
+      "path": "/perps/order/",
+      "expected_status": 400,
+      "actual_status": 401,
+      "passed": false,
+      "duration_ms": 13,
+      "response": {
+        "error": "Unauthorized"
+      }
+    },
+    {
+      "name": "POST /perps/order – invalid orderType 'stop' → 400",
+      "method": "POST",
+      "path": "/perps/order/",
+      "expected_status": 400,
+      "actual_status": 401,
+      "passed": false,
+      "duration_ms": 13,
+      "response": {
+        "error": "Unauthorized"
+      }
+    },
+    {
+      "name": "POST /perps/order – leverage=0 → 400 (not positive)",
+      "method": "POST",
+      "path": "/perps/order/",
+      "expected_status": 400,
+      "actual_status": 401,
+      "passed": false,
+      "duration_ms": 13,
+      "response": {
+        "error": "Unauthorized"
+      }
+    },
+    {
+      "name": "POST /perps/order – leverage=-1 → 400 (not positive)",
+      "method": "POST",
+      "path": "/perps/order/",
+      "expected_status": 400,
+      "actual_status": 401,
+      "passed": false,
+      "duration_ms": 12,
+      "response": {
+        "error": "Unauthorized"
+      }
+    },
+    {
+      "name": "POST /perps/order – leverage=string → 400",
+      "method": "POST",
+      "path": "/perps/order/",
+      "expected_status": 400,
+      "actual_status": 401,
+      "passed": false,
+      "duration_ms": 13,
+      "response": {
+        "error": "Unauthorized"
+      }
+    },
+    {
+      "name": "POST /perps/order – empty body → 400",
+      "method": "POST",
+      "path": "/perps/order/",
+      "expected_status": 400,
+      "actual_status": 401,
+      "passed": false,
+      "duration_ms": 12,
+      "response": {
+        "error": "Unauthorized"
+      }
+    },
+    {
+      "name": "POST /perps/order/cancel – missing market → 400",
+      "method": "POST",
+      "path": "/perps/order/cancel",
+      "expected_status": 400,
+      "actual_status": 401,
+      "passed": false,
+      "duration_ms": 13,
+      "response": {
+        "error": "Unauthorized"
+      }
+    },
+    {
+      "name": "POST /perps/order/cancel – empty market → 400",
+      "method": "POST",
+      "path": "/perps/order/cancel",
+      "expected_status": 400,
+      "actual_status": 401,
+      "passed": false,
+      "duration_ms": 13,
+      "response": {
+        "error": "Unauthorized"
+      }
+    },
+    {
+      "name": "POST /perps/order/cancel – missing orderId → 400",
+      "method": "POST",
+      "path": "/perps/order/cancel",
+      "expected_status": 400,
+      "actual_status": 401,
+      "passed": false,
+      "duration_ms": 12,
+      "response": {
+        "error": "Unauthorized"
+      }
+    },
+    {
+      "name": "POST /perps/order/cancel – empty orderId → 400",
+      "method": "POST",
+      "path": "/perps/order/cancel",
+      "expected_status": 400,
+      "actual_status": 401,
+      "passed": false,
+      "duration_ms": 13,
+      "response": {
+        "error": "Unauthorized"
+      }
+    },
+    {
+      "name": "POST /perps/order/cancel – empty body → 400",
+      "method": "POST",
+      "path": "/perps/order/cancel",
+      "expected_status": 400,
+      "actual_status": 401,
+      "passed": false,
+      "duration_ms": 12,
+      "response": {
+        "error": "Unauthorized"
+      }
+    },
+    {
+      "name": "POST /perps/order – invalid market DOGE_USD → HTTP 200 + engine error",
+      "method": "POST",
+      "path": "/perps/order/",
+      "expected_status": 200,
+      "actual_status": 401,
+      "passed": false,
+      "duration_ms": 14,
+      "response": {
+        "error": "Unauthorized"
+      }
+    },
+    {
+      "name": "Invalid perps market: response contains error key",
+      "method": "ASSERT",
+      "path": "(body check)",
+      "expected_status": 0,
+      "actual_status": 0,
+      "passed": true,
+      "duration_ms": 7,
+      "response": {
+        "expected": "true",
+        "actual": "true"
+      }
+    },
+    {
+      "name": "POST /perps/order – fresh user (0 USD) limit buy → HTTP 200 + engine error",
+      "method": "POST",
+      "path": "/perps/order/",
+      "expected_status": 200,
+      "actual_status": 401,
+      "passed": false,
+      "duration_ms": 12,
+      "response": {
+        "error": "Unauthorized"
+      }
+    },
+    {
+      "name": "Insufficient USD: response contains error key",
+      "method": "ASSERT",
+      "path": "(body check)",
+      "expected_status": 0,
+      "actual_status": 0,
+      "passed": true,
+      "duration_ms": 6,
+      "response": {
+        "expected": "true",
+        "actual": "true"
+      }
+    },
+    {
+      "name": "Massive order beyond balance: response contains error key",
+      "method": "ASSERT",
+      "path": "(body check)",
+      "expected_status": 0,
+      "actual_status": 0,
+      "passed": true,
+      "duration_ms": 6,
+      "response": {
+        "expected": "true",
+        "actual": "true"
+      }
+    },
+    {
+      "name": "Limit sell placed (user B)",
+      "method": "POST",
+      "path": "/perps/order/",
+      "expected_status": 200,
+      "actual_status": 200,
+      "passed": false,
+      "response": {
+        "error": "invalid credentials"
+      }
+    },
+    {
+      "name": "Depth: resting sell visible in asks",
+      "method": "ASSERT",
+      "path": "(body check)",
+      "expected_status": 0,
+      "actual_status": 0,
+      "passed": false,
+      "duration_ms": 7,
+      "response": {
+        "expected": "true",
+        "actual": "false"
+      }
+    },
+    {
+      "name": "Depth: best ask price = 40000",
+      "method": "ASSERT",
+      "path": "(body check)",
+      "expected_status": 0,
+      "actual_status": 0,
+      "passed": false,
+      "duration_ms": 6,
+      "response": {
+        "expected": "40000",
+        "actual": "null"
+      }
+    },
+    {
+      "name": "Depth: bids side still empty",
+      "method": "ASSERT",
+      "path": "(body check)",
+      "expected_status": 0,
+      "actual_status": 0,
+      "passed": true,
+      "duration_ms": 7,
+      "response": {
+        "expected": "0",
+        "actual": "0"
+      }
+    },
+    {
+      "name": "Crossing limit buy placed (user A)",
+      "method": "POST",
+      "path": "/perps/order/",
+      "expected_status": 200,
+      "actual_status": 200,
+      "passed": false,
+      "response": {
+        "error": "invalid credentials"
+      }
+    },
+    {
+      "name": "Depth bids empty after full fill",
+      "method": "ASSERT",
+      "path": "(body check)",
+      "expected_status": 0,
+      "actual_status": 0,
+      "passed": true,
+      "duration_ms": 7,
+      "response": {
+        "expected": "0",
+        "actual": "0"
+      }
+    },
+    {
+      "name": "Depth asks empty after full fill",
+      "method": "ASSERT",
+      "path": "(body check)",
+      "expected_status": 0,
+      "actual_status": 0,
+      "passed": true,
+      "duration_ms": 6,
+      "response": {
+        "expected": "0",
+        "actual": "0"
+      }
+    },
+    {
+      "name": "GET /perps/position/BTC_USD – user A has position → 200",
+      "method": "GET",
+      "path": "/perps/position/BTC_USD",
+      "expected_status": 200,
+      "actual_status": 401,
+      "passed": false,
+      "duration_ms": 12,
+      "response": {
+        "error": "Unauthorized"
+      }
+    },
+    {
+      "name": "User A position: side = LONG",
+      "method": "ASSERT",
+      "path": "(body check)",
+      "expected_status": 0,
+      "actual_status": 0,
+      "passed": false,
+      "duration_ms": 6,
+      "response": {
+        "expected": "LONG",
+        "actual": "null"
+      }
+    },
+    {
+      "name": "User A position: status = OPEN",
+      "method": "ASSERT",
+      "path": "(body check)",
+      "expected_status": 0,
+      "actual_status": 0,
+      "passed": false,
+      "duration_ms": 7,
+      "response": {
+        "expected": "OPEN",
+        "actual": "null"
+      }
+    },
+    {
+      "name": "User A position: market = BTC_USD",
+      "method": "ASSERT",
+      "path": "(body check)",
+      "expected_status": 0,
+      "actual_status": 0,
+      "passed": false,
+      "duration_ms": 6,
+      "response": {
+        "expected": "BTC_USD",
+        "actual": "null"
+      }
+    },
+    {
+      "name": "User A position: entryPrice = 40000",
+      "method": "ASSERT",
+      "path": "(body check)",
+      "expected_status": 0,
+      "actual_status": 0,
+      "passed": false,
+      "duration_ms": 7,
+      "response": {
+        "expected": "40000",
+        "actual": "null"
+      }
+    },
+    {
+      "name": "User A position: margin > 0",
+      "method": "ASSERT",
+      "path": "(body check)",
+      "expected_status": 0,
+      "actual_status": 0,
+      "passed": false,
+      "duration_ms": 7,
+      "response": {
+        "expected": "true",
+        "actual": "false"
+      }
+    },
+    {
+      "name": "User A position: liquidationPrice >= 0",
+      "method": "ASSERT",
+      "path": "(body check)",
+      "expected_status": 0,
+      "actual_status": 0,
+      "passed": false,
+      "duration_ms": 7,
+      "response": {
+        "expected": "true",
+        "actual": "false"
+      }
+    },
+    {
+      "name": "User A LONG: liquidationPrice < entryPrice",
+      "method": "ASSERT",
+      "path": "(body check)",
+      "expected_status": 0,
+      "actual_status": 0,
+      "passed": false,
+      "duration_ms": 7,
+      "response": {
+        "expected": "true",
+        "actual": "false"
+      }
+    },
+    {
+      "name": "GET /perps/positions/ – user A → 200",
+      "method": "GET",
+      "path": "/perps/positions/",
+      "expected_status": 200,
+      "actual_status": 401,
+      "passed": false,
+      "duration_ms": 12,
+      "response": {
+        "error": "Unauthorized"
+      }
+    },
+    {
+      "name": "User A all positions: BTC_USD entry present",
+      "method": "ASSERT",
+      "path": "(body check)",
+      "expected_status": 0,
+      "actual_status": 0,
+      "passed": false,
+      "duration_ms": 7,
+      "response": {
+        "expected": "true",
+        "actual": "false"
+      }
+    },
+    {
+      "name": "GET /perps/position/BTC_USD – user B has position → 200",
+      "method": "GET",
+      "path": "/perps/position/BTC_USD",
+      "expected_status": 200,
+      "actual_status": 401,
+      "passed": false,
+      "duration_ms": 12,
+      "response": {
+        "error": "Unauthorized"
+      }
+    },
+    {
+      "name": "User B position: side = SHORT",
+      "method": "ASSERT",
+      "path": "(body check)",
+      "expected_status": 0,
+      "actual_status": 0,
+      "passed": false,
+      "duration_ms": 6,
+      "response": {
+        "expected": "SHORT",
+        "actual": "null"
+      }
+    },
+    {
+      "name": "User B position: status = OPEN",
+      "method": "ASSERT",
+      "path": "(body check)",
+      "expected_status": 0,
+      "actual_status": 0,
+      "passed": false,
+      "duration_ms": 6,
+      "response": {
+        "expected": "OPEN",
+        "actual": "null"
+      }
+    },
+    {
+      "name": "User B position: entryPrice = 40000",
+      "method": "ASSERT",
+      "path": "(body check)",
+      "expected_status": 0,
+      "actual_status": 0,
+      "passed": false,
+      "duration_ms": 6,
+      "response": {
+        "expected": "40000",
+        "actual": "null"
+      }
+    },
+    {
+      "name": "User B position: margin > 0",
+      "method": "ASSERT",
+      "path": "(body check)",
+      "expected_status": 0,
+      "actual_status": 0,
+      "passed": false,
+      "duration_ms": 6,
+      "response": {
+        "expected": "true",
+        "actual": "false"
+      }
+    },
+    {
+      "name": "User B SHORT: liquidationPrice > entryPrice",
+      "method": "ASSERT",
+      "path": "(body check)",
+      "expected_status": 0,
+      "actual_status": 0,
+      "passed": false,
+      "duration_ms": 6,
+      "response": {
+        "expected": "true",
+        "actual": "false"
+      }
+    },
+    {
+      "name": "GET /perps/position/BTC_USD – fresh user (no position) → 400",
+      "method": "GET",
+      "path": "/perps/position/BTC_USD",
+      "expected_status": 400,
+      "actual_status": 401,
+      "passed": false,
+      "duration_ms": 12,
+      "response": {
+        "error": "Unauthorized"
+      }
+    },
+    {
+      "name": "Fresh user: no OPEN position returned",
+      "method": "ASSERT",
+      "path": "(body check)",
+      "expected_status": 0,
+      "actual_status": 0,
+      "passed": true,
+      "duration_ms": 7,
+      "response": {
+        "expected": "true",
+        "actual": "true"
+      }
+    },
+    {
+      "name": "GET /perps/positions/ – fresh user → 200",
+      "method": "GET",
+      "path": "/perps/positions/",
+      "expected_status": 200,
+      "actual_status": 401,
+      "passed": false,
+      "duration_ms": 12,
+      "response": {
+        "error": "Unauthorized"
+      }
+    },
+    {
+      "name": "GET /perps/position/INVALID – bad market → 400",
+      "method": "GET",
+      "path": "/perps/position/INVALID",
+      "expected_status": 400,
+      "actual_status": 401,
+      "passed": false,
+      "duration_ms": 12,
+      "response": {
+        "error": "Unauthorized"
+      }
+    },
+    {
+      "name": "Leverage=5 sell (user C)",
+      "method": "POST",
+      "path": "/perps/order/",
+      "expected_status": 200,
+      "actual_status": 200,
+      "passed": false,
+      "response": {
+        "error": "invalid credentials"
+      }
+    },
+    {
+      "name": "POST /perps/order – leverage omitted defaults to 1 (reaches engine)",
+      "method": "ASSERT",
+      "path": "(body check)",
+      "expected_status": 0,
+      "actual_status": 0,
+      "passed": false,
+      "duration_ms": 7,
+      "response": {
+        "expected": "1",
+        "actual": "null"
+      }
+    },
+    {
+      "name": "POST /perps/order – leverage=100 passes Zod (engine decides limit)",
+      "method": "ASSERT",
+      "path": "(body check)",
+      "expected_status": 0,
+      "actual_status": 0,
+      "passed": false,
+      "duration_ms": 7,
+      "response": {
+        "expected": "100",
+        "actual": "null"
+      }
+    },
+    {
+      "name": "Resting sell for cancel test (user B, $50k)",
+      "method": "POST",
+      "path": "/perps/order/",
+      "expected_status": 200,
+      "actual_status": 200,
+      "passed": false,
+      "response": {
+        "error": "invalid credentials"
+      }
+    },
+    {
+      "name": "Market buy on empty perps book → CANCELLED",
+      "method": "POST",
+      "path": "/perps/order/",
+      "expected_status": 200,
+      "actual_status": 200,
+      "passed": false,
+      "response": {
+        "error": "invalid credentials"
+      }
+    },
+    {
+      "name": "Market sell on empty perps book → CANCELLED",
+      "method": "POST",
+      "path": "/perps/order/",
+      "expected_status": 200,
+      "actual_status": 200,
+      "passed": false,
+      "response": {
+        "error": "invalid credentials"
+      }
+    },
+    {
+      "name": "GET /perps/order/nonexistent-uuid → HTTP 200 + engine error",
+      "method": "GET",
+      "path": "/perps/order/00000000-0000-0000-0000-000000000000",
+      "expected_status": 200,
+      "actual_status": 401,
+      "passed": false,
+      "duration_ms": 13,
+      "response": {
+        "error": "Unauthorized"
+      }
+    },
+    {
+      "name": "Get nonexistent perps order: error key present",
+      "method": "ASSERT",
+      "path": "(body check)",
+      "expected_status": 0,
+      "actual_status": 0,
+      "passed": true,
+      "duration_ms": 6,
+      "response": {
+        "expected": "true",
+        "actual": "true"
+      }
+    },
+    {
+      "name": "POST /perps/order/cancel – nonexistent orderId → HTTP 200 + engine error",
+      "method": "POST",
+      "path": "/perps/order/cancel",
+      "expected_status": 200,
+      "actual_status": 401,
+      "passed": false,
+      "duration_ms": 13,
+      "response": {
+        "error": "Unauthorized"
+      }
+    },
+    {
+      "name": "Balance accounting: USD decreased after perps trade",
+      "method": "ASSERT",
+      "path": "(body check)",
+      "expected_status": 0,
+      "actual_status": 0,
+      "passed": false,
+      "duration_ms": 7,
+      "response": {
+        "expected": "true",
+        "actual": "false"
+      }
+    },
+    {
+      "name": "Status transition test (OPEN→PARTIALLY_FILLED→FILLED)",
+      "method": "POST",
+      "path": "/perps/order/",
+      "expected_status": 200,
+      "actual_status": 200,
+      "passed": false,
+      "response": {
+        "error": "invalid credentials"
+      }
+    },
+    {
+      "name": "POST /spot/deposit – still works after perps activity",
+      "method": "POST",
+      "path": "/spot/deposit",
+      "expected_status": 200,
+      "actual_status": 404,
+      "passed": false,
+      "duration_ms": 12,
+      "response": {
+        "error": "Not found: POST /spot/deposit"
+      }
+    },
+    {
+      "name": "Shared balance: spot==perps USD",
+      "method": "ASSERT",
+      "path": "(balance comparison)",
+      "expected_status": 0,
+      "actual_status": 0,
+      "passed": false,
+      "response": {
+        "spot_USD": "x",
+        "perps_USD": "y"
+      }
+    },
+    {
+      "name": "GET /perps/positions/ – user B → 200 (has SHORT position)",
+      "method": "GET",
+      "path": "/perps/positions/",
+      "expected_status": 200,
+      "actual_status": 401,
+      "passed": false,
+      "duration_ms": 12,
+      "response": {
+        "error": "Unauthorized"
+      }
+    },
+    {
+      "name": "User B all positions: BTC_USD entry present",
+      "method": "ASSERT",
+      "path": "(body check)",
+      "expected_status": 0,
+      "actual_status": 0,
+      "passed": false,
+      "duration_ms": 7,
+      "response": {
+        "expected": "true",
+        "actual": "false"
+      }
+    },
+    {
+      "name": "GET /db-check – returns user count",
+      "method": "GET",
+      "path": "/db-check",
+      "expected_status": 200,
+      "actual_status": 404,
+      "passed": false,
+      "duration_ms": 12,
+      "response": {
+        "error": "Not found: GET /db-check"
+      }
+    },
+    {
+      "name": "GET /debug/ping-engine – engine reachable",
+      "method": "GET",
+      "path": "/debug/ping-engine",
+      "expected_status": 200,
+      "actual_status": 200,
+      "passed": true,
+      "duration_ms": 12,
+      "response": {
+        "message": "pong"
+      }
+    },
+    {
+      "name": "GET /health – still healthy after full suite",
+      "method": "GET",
+      "path": "/health",
+      "expected_status": 200,
+      "actual_status": 200,
+      "passed": true,
+      "duration_ms": 12,
+      "response": {
+        "ok": true
+      }
+    }
+  ]
+}
