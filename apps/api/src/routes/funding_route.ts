@@ -1,6 +1,6 @@
 import { Router } from "express";
 import { get_funding_history, get_funding_payments, get_funding_rate } from "../controllers/funding_rate_controller.js";
-import { auth_middleware } from "../middleware/auth_middleware.js";
+import { auth_middleware } from "../helper/auth_middleware.js";
 
 export const perpsFundingRouter = Router();
 

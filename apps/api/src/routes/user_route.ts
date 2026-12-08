@@ -1,6 +1,6 @@
 import { Router } from "express";
 import { on_ramp, get_balance,get__all_positions,get_single_position } from "../controllers/user_controllers.js";
-import { auth_middleware } from "../middleware/auth_middleware.js";
+import { auth_middleware } from "../helper/auth_middleware.js";
 
 export const spotUserRouter = Router();
 spotUserRouter.get("/balance",  auth_middleware, get_balance);

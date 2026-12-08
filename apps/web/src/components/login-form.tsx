@@ -36,7 +36,7 @@ export function LoginForm({className,...props}: React.ComponentProps<"form">) {
     setIsLoading(true)
     try{
 
-      const res = await fetch("http://localhost:3000/auth/login", {
+      const res = await fetch("http://localhost:3000/api/login", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(result.data),
@@ -83,7 +83,7 @@ export function LoginForm({className,...props}: React.ComponentProps<"form">) {
         </div>
         
         <Field>
-          <FieldLabel htmlFor="identifier">Email</FieldLabel>
+          <FieldLabel htmlFor="identifier">Username</FieldLabel>
            <Input
             id="identifier"
             type="text"

@@ -96,7 +96,7 @@ if (!isProd) {
 }
 
 // Business routes. addQueueProps only runs where a queue is needed.
-app.use("/", authRouter);
+app.use("/api", authRouter);
 app.use("/spot", addQueueProps, spotRouter);
 app.use("/perps", addQueueProps, perpsRouter);
 

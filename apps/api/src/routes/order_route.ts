@@ -1,6 +1,6 @@
 import { Router } from "express";
 import { cancel_order, get_orders, create_orders } from "../controllers/order_controllers.js";
-import { auth_middleware } from "../middleware/auth_middleware.js";
+import { auth_middleware } from "../helper/auth_middleware.js";
 
 export const spotOrderRouter = Router();
 

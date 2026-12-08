@@ -44,3 +44,9 @@ export async function rotateAccessToken(rawRefreshToken: string): Promise<string
     return createAccessToken(user.id);
 }
 
+export async function revokeRefreshToken(rawRefreshToken: string): Promise<void> {
+  await prisma.refreshToken.updateMany({
+    where: { tokenHash: hashToken(rawRefreshToken) },
+    data: { revokedAt: new Date() }
+  });
+}

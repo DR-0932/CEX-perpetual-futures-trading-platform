@@ -65,7 +65,7 @@ export function SignupForm({ ...props }: React.ComponentProps<typeof Card>) {
     setIsLoading(true) //used in <button type = "submit">
     
     try{
-      const res = await fetch("http://localhost:3000/auth/signup",{
+      const res = await fetch("http://localhost:3000/api/signup",{
         method:"POST",
         
         headers:{"Content-Type":"application/json"},

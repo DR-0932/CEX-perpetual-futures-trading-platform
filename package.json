@@ -5,6 +5,8 @@
   "main": "index.js",
     "packageManager": "pnpm@11.5.0",
   "scripts": {
+    "test:perps": "bash test-perps.sh",
+    "test:perps:verbose": "VERBOSE=1 bash test-perps.sh",
     "build": "turbo run build",
     "dev":"turbo run dev"
   },

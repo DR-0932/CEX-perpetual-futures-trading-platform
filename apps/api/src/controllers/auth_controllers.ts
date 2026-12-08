@@ -1,8 +1,8 @@
 import type {Request,Response} from "express"
 import { prisma } from '@cex/db'
-import bcrypt from 'bcrypt'
-import jwt from 'jsonwebtoken'
+import argon2 from "argon2";
 import { signup_schema,login_schema } from "@cex/validation"
+import { createAccessToken, createRefreshToken, RefreshTokenError, revokeRefreshToken, rotateAccessToken} from "../helper/token.js";
 
 export async function signup(req:Request,res:Response):Promise<void>{
     const parsedBody = signup_schema.safeParse(req.body);
@@ -15,7 +15,7 @@ export async function signup(req:Request,res:Response):Promise<void>{
 
     const {username,password,email,name} = parsedBody.data
     try{
-        const hashed_password = await bcrypt.hash(password,10)
+        const hashed_password = await argon2.hash(password);
         const user = await prisma.user.create({
             data:{
                 name,
@@ -45,7 +45,7 @@ export async function login(req:Request,res:Response):Promise<void>{
     } 
     const {identifier , password} = parsedBody.data
     try{
-        const user = await prisma.user.findFirst({
+        const user = await prisma.user.findUnique({
                 where: {
                 username: identifier,
                 }
@@ -56,24 +56,49 @@ export async function login(req:Request,res:Response):Promise<void>{
             return;
         }
         
-        const password_match =await bcrypt.compare( password, user?.password )
+        const password_match =await argon2.verify( password, user?.password )
         if(!password_match){
             res.status(401).json({ error:"invalid password or username/email" })
             return
         }
-    
-        const token = jwt.sign(
-            { user:user.id },
-            process.env.JWT_SECRET!, //used ! here,need to correct it
-            { expiresIn:"1d" }
-        ) 
         
-        res.status(200).json({ token })
+        const token = createAccessToken(user.id);
+        const refreshToken = await createRefreshToken(user.id);
+        
+        res.status(200).json({ token,refreshToken });
     
     }catch(e){
         console.error(e)
         res.status(500).json({ error:"interval server error" })
     }
+}
+
+export async function refresh(req:Request,res:Response) {
+    const {refreshToken} = req.body ?? {};
+    if(!refreshToken || typeof refreshToken !== "string"){
+        res.status(400).json({ message: "Invalid refresh token"})
+        return 
+    }
+  
+    try {
+        const token = await rotateAccessToken(refreshToken);
+        res.status(200).json({ token })
+    
+    } catch (error) {
+        if (error instanceof RefreshTokenError) {
+        res.status(401).json({ message: error.message })
+        return
+    }
+    throw error
+  }    
+}
+
+export async function logout(req:Request, res:Response){
+    const {refreshToken} = req.body ?? {};
+    if(refreshToken && typeof refreshToken === "string"){
+        await revokeRefreshToken(refreshToken);
+    }
+    res.status(200).json({ message: "Logged out"});
 }
 
 export async function me(req: Request, res: Response): Promise<void> {

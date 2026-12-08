@@ -25,7 +25,7 @@ function LoginForm({ className, ...props }) {
         }
         setIsLoading(true);
         try {
-            const res = await fetch("http://localhost:3000/auth/login", {
+            const res = await fetch("http://localhost:3000/api/login", {
                 method: "POST",
                 headers: { "Content-Type": "application/json" },
                 body: JSON.stringify(result.data),
@@ -61,7 +61,7 @@ function LoginForm({ className, ...props }) {
         </div>
         
         <field_1.Field>
-          <field_1.FieldLabel htmlFor="identifier">Email</field_1.FieldLabel>
+          <field_1.FieldLabel htmlFor="identifier">Username</field_1.FieldLabel>
            <input_1.Input id="identifier" type="text" placeholder="m@example.com" value={identifier} onChange={(e) => setIdentifier(e.target.value)} required/>
         </field_1.Field>
     
