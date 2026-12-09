@@ -1,36 +1,35 @@
 {
-  "name": "@cex/api",
-  "version": "1.0.0",
-  "description": "",
-  "main": "index.js",
-  "scripts": {
-    "dev": "tsc -p tsconfig.json --watch & node --watch dist/index.js",
-    "build": "tsc -p tsconfig.json",
-    "start": "node dist/index.js"
+  "name": "@repo/api",
+  "version": "0.0.0",
+  "exports": {
+    "./counter": "./components/counter.ts",
+    "./header": "./components/header.ts",
+    "./setup-counter": "./utils/counter.ts"
   },
-  "keywords": [],
-  "author": "",
-  "license": "ISC",
-  "type": "module",
-  "dependencies": {
-    "@cex/db": "workspace:*",
-    "@cex/redis": "workspace:*",
-    "@cex/shared": "workspace:*",
-    "@cex/validation": "workspace:*",
-    "argon2": "^0.45.2",
-    "bcrypt": "^6.0.0",
-    "cors": "^2.8.6",
-    "dotenv": "^17.4.2",
-    "express": "^5.2.1",
-    "express-rate-limit": "^8.7.1",
-    "jsonwebtoken": "^9.0.3",
-    "uuid": "^14.0.1"
+  "license": "MIT",
+  "scripts": {
+    "lint": "eslint \"**/*.ts\"",
+    "dev": "bun index.ts"
   },
   "devDependencies": {
-    "@types/bcrypt": "^6.0.0",
-    "@types/cors": "^2.8.19",
+    "@repo/eslint-config": "*",
+    "@repo/typescript-config": "*",
+    "@types/bun": "latest",
     "@types/express": "^5.0.6",
     "@types/jsonwebtoken": "^9.0.10",
-    "@types/uuid": "^11.0.0"
-  }
+    "eslint": "^8.57.0",
+    "typescript": "5.5.4"
+  },
+  "dependencies": {
+    "@repo/db": "workspace:*",
+    "@repo/types": "workspace:*",
+    "@repo/redis": "workspace:*",
+    "argon2": "^0.44.0",
+    "express": "^5.2.1",
+    "jsonwebtoken": "^9.0.3",
+    "zod": "^4.4.3"
+  },
+  "module": "index.ts",
+  "type": "module",
+  "private": true
 }

@@ -1,8 +1,12 @@
 {
-  "extends": "../../tsconfig.json",
+  "extends": "@repo/typescript-config/base.json",
+  "include": [
+    "."
+  ],
+  "exclude": [
+    "node_modules"
+  ],
   "compilerOptions": {
-    "outDir": "./dist",
-    "rootDir": "./src"
-  },
-  "include": ["src/**/*"]
+    "strictNullChecks": true
+  }
 }

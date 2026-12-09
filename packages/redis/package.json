@@ -1,29 +1,30 @@
 {
-  "name": "@cex/redis",
-  "version": "1.0.0",
-  "description": "",
-  "main": "./dist/index.js",
+  "name": "@repo/redis",
+  "version": "0.0.0",
   "exports": {
-    ".": {
-      "types": "./dist/index.d.ts",
-      "import": "./dist/index.js",
-      "default": "./dist/index.js"
-    }
+    ".": "./index.ts"
   },
+  "license": "MIT",
   "scripts": {
-    "build": "tsc -p tsconfig.json",
-    "dev": "tsc -p tsconfig.json --watch & node --watch dist/index.js"
-  },
-  "keywords": [],
-  "author": "",
-  "license": "ISC",
-  "type": "module",
-  "dependencies": {
-    "dotenv": "^17.4.2",
-    "ioredis": "^5.11.0",
-    "redis": "^6.0.0"
+    "lint": "eslint \"**/*.ts\""
   },
   "devDependencies": {
-    "@types/node": "^25.9.1"
-  }
+    "@repo/eslint-config": "*",
+    "@repo/typescript-config": "*",
+    "@types/bun": "latest",
+    "eslint": "^8.57.0",
+    "prisma": "^7.8.0",
+    "typescript": "5.5.4"
+  },
+  "dependencies": {
+    "@prisma/adapter-pg": "^7.8.0",
+    "@prisma/client": "^7.8.0",
+    "dotenv": "^17.4.2",
+    "pg": "^8.21.0",
+    "redis": "^6.0.0",
+    "zod": "^4.4.3"
+  },
+  "private": true,
+  "module": "index.ts",
+  "type": "module"
 }

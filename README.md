@@ -1,116 +1,200 @@
-# CEX Perpetual Exchange
+# Bagpack Exchange
 
-A perpetual futures exchange built as a TypeScript monorepo. The project combines a Next.js trading interface, an Express API, a Redis Streams based matching worker, and PostgreSQL persistence through Prisma.
+The core of Bagpack Exchange, a perpetual-futures exchange in TypeScript/Bun: an HTTP API at the edge, Redis Streams as the command bus, and a single in-memory matching engine that owns all trading state.
 
-## What is in the repo
+Covers matching, margin locks, position netting, liquidation, funding-rate settlement, and snapshot recovery.
 
-| Path | Purpose |
-| --- | --- |
-| `apps/web` | Next.js interface with signup/login and a trading screen for orders, collateral, positions, chart, and order book UI. |
-| `apps/api` | Express API for authentication and exchange actions. It accepts orders and publishes them to Redis. |
-| `apps/engine` | Consumes order and mark price streams, matches orders, and checks positions for liquidation. In-memory books are defined for BTCUSDT, ETHUSDT, and SOLUSDT. |
-| `apps/dbPoller` | Consumes fill events from Redis and persists fills and resulting positions in PostgreSQL. |
-| `apps/markPricePoller` | Streams BTCUSDT mark prices from Binance Futures into Redis. |
-| `packages/db` | Prisma schema, migrations, generated client, and PostgreSQL connection. |
-| `packages/redis` | Shared Redis clients and stream types. |
-| `packages/validation` | Shared Zod schemas for signup and login. |
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="./perps-v2.svg">
+  <source media="(prefers-color-scheme: light)" srcset="./perps-v2-light.svg">
+  <img alt="Architecture diagram" src="./perps-v2.svg">
+</picture>
 
-## Architecture
+## Core Idea
 
-```text
-Next.js web app ──HTTP──> Express API ──> PostgreSQL
-                              │
-                              └── Redis `orders` stream ──> matching engine
-                                                               │
-                                               Redis `fills` stream ──> DB poller ──> PostgreSQL
-Binance Futures mark price ──> Redis `markprice` stream ──> engine liquidation checks
+The API never mutates exchange state directly. `POST /api/order` becomes a typed `create_order` command with a `correlationId`, written to Redis. The engine reads commands sequentially, runs matching/risk logic, and writes the result back. That gives the order book a single authority, with no races.
+
+Engine state lives in memory:
+
+- `ORDERBOOKS` — per-symbol bid/ask trees (`sorted-btree`)
+- `ORDERS` / `POSITIONS` / `BALANCES` — per-user records
+- `MARKETS` — symbol config (max leverage, min qty)
+- `INDEX_PRICES` — mark prices driving liquidation checks
+
+## What It Can Do
+
+- Signup/signin with Argon2 + JWT
+- Admin market creation, USD balance onramp
+- Limit + market orders, matching against best liquidity
+- Margin locking/refunding, position netting (increase/reduce/close/flip)
+- Liquidation on index-price updates, with ADL fallback
+- Funding-rate settlement at 00:00 / 08:00 / 16:00 UTC
+- Live Binance mark-price feed driving index prices
+- Simple market-maker + degen taker bots for local liquidity
+- Engine snapshots persisted to Cloudflare R2, with stream-ID recovery on restart
+- Integration tests across API + engine
+
+## Performance
+
+The matching engine handles **~200k orders/sec with p99 ~40µs** over 1M orders (in-process, Apple Silicon laptop, no Redis or network). Reproduce with:
+
+```sh
+cd apps/engine && bun run bench          # 1M orders by default
+bun run bench 100000                     # or pass an order count
 ```
 
-Redis is used for stream-based communication between services and for live position data used by liquidation checks. PostgreSQL is the durable store for users, collateral, orders, fills, and positions.
+The benchmark ([apps/engine/bench/matching.bench.ts](./apps/engine/bench/matching.bench.ts)) seeds a book, then sends a deterministic mix of 80% limit orders (many crossing) and 20% market orders through `handleCommand`.
 
-## Requirements
+Writing it exposed a bug: when a buy ran out partway through a price level, the asks it had filled at that level were never removed from the book, producing zero-quantity fills and slowing every later buy. Fixing it (25218b0) took throughput from ~11k to ~320k orders/sec on 100k orders.
 
-- Node.js 20 or newer
-- pnpm (the repository pins pnpm 11 in `package.json`)
-- PostgreSQL
-- Redis with Streams support
+## Monorepo Map
 
-## Local setup
+```txt
+apps/
+  api/           Express API, auth, validation, Redis loopback
+  engine/        Matching engine, risk logic, snapshots, command dispatcher
+  price-feeder/  Binance mark-price feed -> index-price commands
+  market-maker/  Local liquidity bots (quoting + taking)
+  db-poller/     Persists engine events into Postgres/TimescaleDB
+  wss/           Realtime market/user channels
+  web/           Vite + React exchange UI
+  tests/         Bun tests covering API + engine behavior
 
-Install dependencies from the repository root:
-
-```bash
-pnpm install
+packages/
+  db/            Prisma client + Postgres schema
+  redis/         Redis client factory
+  types/         Shared Zod schemas, command types, Redis keys
+  ui/            Shared UI package
 ```
 
-Provide these environment variables to every service process. For example, create a root `.env` file and export it in the terminal before starting the services:
+## Request Lifecycle
 
-```dotenv
-DATABASE_URL="postgresql://USER:PASSWORD@localhost:5432/cex?schema=public"
-REDIS_URL="redis://localhost:6379"
-JWT_SECRET="replace-with-a-long-random-secret"
+1. `apps/api/controller/exchange.controller.ts` validates the body (Zod).
+2. `apps/api/service/loopBack.ts` writes a command to Redis with a `correlationId`.
+3. `apps/engine/index.ts` reads the next command off the stream.
+4. `apps/engine/src/controller/engine.controller.ts` dispatches it (e.g. `createOrder`).
+5. The handler checks limits, locks margin, matches liquidity, updates fills/positions.
+6. The engine writes the result to a response queue or the global event stream.
+7. The API resolves the original HTTP request via the correlation ID.
+
+## Tech Stack
+
+Bun workspaces · TypeScript · Express 5 · Redis Streams · PostgreSQL/TimescaleDB · Prisma · Zod · Argon2 · JWT · sorted-btree · Vite
+
+## Local Setup
+
+```sh
+bun install
 ```
 
-```bash
-set -a
-source .env
-set +a
+You'll need Redis and Postgres/TimescaleDB running, plus env files for `packages/db`, `packages/redis`, `apps/engine`, `apps/api` (see `packages/redis/example.env`, `apps/web/.env.example`). Minimum vars:
+
+```sh
+PORT=4000
+DATABASE_URL=postgresql://USER:PASSWORD@HOST:PORT/DB
+REDIS_URL=redis://localhost:6379
+JWT_SECRET=dev-jwt-secret
+ADMIN_SECRET=dev-admin-secret
+PORT_WSS=3030
 ```
 
-`REDIS_URL` defaults to `redis://localhost:6379` when omitted. `DATABASE_URL` and `JWT_SECRET` are required by the database and API respectively. Exporting them in the shell also makes them available to the engine, which reads `REDIS_URL` directly from its process environment.
+Engine snapshots go to Cloudflare R2, so the engine also needs `R2_BUCKET`, `R2_ACCOUNT_ID`, `R2_ACCESS_KEY_ID`, `R2_SECRET_ACCESS_KEY`.
 
-Generate Prisma's client and apply the checked-in migrations:
+Migrate, then run each service in its own terminal:
 
-```bash
-pnpm --filter @cex/db db:generate
-pnpm --filter @cex/db exec prisma migrate deploy
+```sh
+cd packages/db && bunx prisma migrate deploy && cd -
+
+bun --filter @repo/engine dev
+bun --filter @repo/api dev
+bun --filter @repo/db-poller dev
+bun --filter @repo/wss dev
+bun --filter @repo/price-feeder dev
+bun --filter @repo/market-maker dev   # optional: seeds local liquidity
+bun --filter web dev                  # browser client
 ```
 
-## Run the services
+Run tests (needs `DATABASE_URL` and `REDIS_URL` pointed at running services):
 
-Start each service in a separate terminal from the repository root:
-
-```bash
-pnpm --filter @cex/api dev
-pnpm --filter @cex/engine dev
-pnpm --filter @cex/poller dev
-pnpm --filter @cex/liquidation dev
-pnpm --filter web dev -- --port 3001
+```sh
+bun --filter @repo/tests test
 ```
 
-The API listens on `http://localhost:3000`. The web app is configured to use that API and the API allows browser requests from `http://localhost:3001`, so run the web app on port 3001. The mark price poller connects to Binance Futures and publishes BTCUSDT prices; it needs outbound network access.
+## Docker Setup
 
-The root scripts are `pnpm dev` and `pnpm build`, which run the corresponding Turborepo task across packages and apps. For local development, starting services individually makes it easier to see each worker's logs and avoids the API and Next.js both selecting port 3000.
+`docker compose` runs the full stack: Redis, TimescaleDB, migrations, and every app service.
 
-## API overview
-
-The API is served at `http://localhost:3000`.
-
-| Method | Path | Description |
-| --- | --- | --- |
-| `POST` | `/auth/signup` | Create an account. Body: `name`, `username`, `email`, `password`. |
-| `POST` | `/auth/login` | Log in using `identifier` (username or email) and `password`; returns a JWT. |
-| `GET` | `/auth/me` | Return the authenticated user's profile. |
-| `POST` | `/exchange/on_ramp` | Add collateral. Authenticated. Body: `userId`, `amount`. |
-| `GET` | `/exchange/collateral?userId=...` | Read collateral totals. Authenticated. |
-| `GET` | `/exchange/orders?userId=...&status=OPEN` | List a user's orders. Authenticated. |
-| `GET` | `/exchange/positions?userId=...` | List open positions. Authenticated. |
-| `POST` | `/exchange/create_order` | Submit an order. Authenticated. |
-| `POST` | `/exchange/cancel_order/:id` | Cancel an open order. Authenticated. |
-
-For protected routes, send `Authorization: Bearer <token>`. Order prices, quantities, and collateral are represented as integer values (`BigInt`) in the backend; callers should follow the units expected by the client and exchange logic.
-
-## Build
-
-```bash
-pnpm build
+```sh
+docker compose --env-file .env.docker up --build
 ```
 
-This runs each workspace package's build task through Turborepo. Individual services also provide `start` scripts that run their compiled output from `dist/`.
+- Web: `http://localhost:5173`
+- API: `http://localhost:4000`
+- WSS: `ws://localhost:3030`
+- Redis: `localhost:6379`, Postgres: `localhost:5432`
 
-## Current scope
+```sh
+docker compose down       # stop
+docker compose down -v    # stop and wipe Redis/Postgres data
+```
 
-This repository is an actively developed exchange prototype. It currently uses in-memory order books in the engine, and the mark price poller is configured for BTCUSDT. Review the order, collateral, and liquidation flows carefully before using it with real funds or exposing it to the public internet.
+## Production Deployment
 
+The frontend runs on Vercel, with backend services on GKE.
 
-## Folder structure. 
+TimescaleDB and Redis are self-hosted in-cluster (StatefulSets + PVCs), not managed services — needed for TimescaleDB's hypertable/continuous-aggregate features, which aren't available on managed Postgres providers. `ingress-nginx` + `cert-manager` handle routing and TLS.
+
+All k8s manifests, secrets (SOPS-encrypted), and the ingress/backup config live in a separate private `ops` repo, not here — that's the source of truth for anything infra-related.
+
+## Example Flow
+
+```sh
+# sign up
+curl -X POST http://localhost:4000/api/signup \
+  -H 'content-type: application/json' \
+  -d '{"username":"ada","password":"pass123","name":"Ada"}'
+
+# create a market (admin)
+curl -X POST http://localhost:4000/api/market \
+  -H 'content-type: application/json' \
+  -H 'authorization: Bearer YOUR_JWT' \
+  -H 'token: YOUR_ADMIN_SECRET' \
+  -d '{"symbol":"BTC","imageUrl":"https://example.com/btc.png","maxLeverage":10,"minQty":1}'
+
+# add balance
+curl -X POST http://localhost:4000/api/onramp \
+  -H 'content-type: application/json' \
+  -H 'authorization: Bearer YOUR_JWT' \
+  -d '{"amount":100000}'
+
+# limit order
+curl -X POST http://localhost:4000/api/order \
+  -H 'content-type: application/json' \
+  -H 'authorization: Bearer YOUR_JWT' \
+  -d '{"orderType":"limit","side":"buy","price":100,"qty":10,"leverage":1,"symbol":"BTC"}'
+
+# market order
+curl -X POST http://localhost:4000/api/order \
+  -H 'content-type: application/json' \
+  -H 'authorization: Bearer YOUR_JWT' \
+  -d '{"orderType":"market","side":"buy","qty":4,"leverage":1,"slippageBps":100,"symbol":"BTC"}'
+```
+
+## Design Notes
+
+State stays in memory because the engine is the system of record for the hot path; Postgres holds slower-moving records (users, market metadata), Redis Streams provide ordering between HTTP and the engine.
+
+The order book uses `BTree<number, RestingOrder[]>` so asks/bids traverse low-to-high/high-to-low naturally. Positions are netted per user+symbol: same-side fills grow size and re-average price, opposite-side fills reduce/close/flip. Liquidation price derives from average price and margin per quantity.
+
+Snapshots serialize the engine's maps (including BTree contents) and upload them to R2, keeping the last 10. On restart, the engine loads the latest snapshot and resumes reading Redis from the saved stream ID.
+
+For the reasoning behind these choices (single-writer engine, Redis Streams as the bus, integer cents, snapshot/replay recovery, bots-as-demo-data), see [DECISIONS.md](./DECISIONS.md).
+
+## Current Rough Edges
+
+This is a prototype, not a production exchange:
+
+- Single-process, in-memory matching engine.
+- Liquidation math, insurance funds, fees, realized PnL, bankruptcy prices, and ADL ranking are simplified.
+- `apps/web` is a Vite + React scaffold, still under active development.
+

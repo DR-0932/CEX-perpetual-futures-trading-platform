@@ -1,31 +1,32 @@
 {
-  "name": "@cex/db",
-  "version": "1.0.0",
-  "description": "",
-  "main": "./dist/index.ts",
+  "name": "@repo/db",
+  "version": "0.0.0",
   "exports": {
-    ".": {
-      "types": "./dist/src/index.d.ts",
-      "default": "./dist/src/index.js"
-    }
+    ".": "./index.ts"
   },
+  "license": "MIT",
   "scripts": {
-    "build": "prisma generate && tsc -p tsconfig.json",
-    "dev": "tsc -p tsconfig.json --watch & node --watch dist/index.js",
-    "db:generate": "prisma generate"
+    "lint": "eslint \"**/*.ts\"",
+    "seed": "bun prisma/seed.ts"
   },
-  "keywords": [],
-  "author": "",
-  "license": "ISC",
-  "type": "module",
+  "devDependencies": {
+    "@repo/eslint-config": "*",
+    "@repo/typescript-config": "*",
+    "@types/bun": "latest",
+    "@types/pg": "^8.20.0",
+    "eslint": "^8.57.0",
+    "prisma": "^7.8.0",
+    "typescript": "5.5.4"
+  },
   "dependencies": {
     "@prisma/adapter-pg": "^7.8.0",
     "@prisma/client": "^7.8.0",
+    "argon2": "^0.44.0",
     "dotenv": "^17.4.2",
-    "pg": "^8.21.0"
+    "pg": "^8.21.0",
+    "zod": "^4.4.3"
   },
-  "devDependencies": {
-    "@types/node": "^25.9.1",
-    "prisma": "^7.8.0"
-  }
+  "private": true,
+  "module": "index.ts",
+  "type": "module"
 }
