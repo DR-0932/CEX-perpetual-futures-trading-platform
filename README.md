@@ -26,7 +26,7 @@ Engine state lives in memory:
 - Signup/signin with Argon2 + JWT
 - Admin market creation, USD balance onramp
 - Limit + market orders, matching against best liquidity
-- Margin locking/refunding, position netting (increase/reduce/close/flip)
+- Margin locking/refunding, position netting (increase/reduce/close/flip) 
 - Liquidation on index-price updates, with ADL fallback
 - Funding-rate settlement at 00:00 / 08:00 / 16:00 UTC
 - Live Binance mark-price feed driving index prices
